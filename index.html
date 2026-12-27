@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mein Bücherregal</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd60a" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2a2710" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-title" content="Bücherregal"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Archivo;src:url(archivo-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16150f);--ink:light-dark(#14130c,#f4f0dd);--soft:light-dark(#5b584a,#b5b09a);--line:light-dark(#d8d4c4,#3b392c);--band:light-dark(#ffd60a,#2a2710);--bandink:light-dark(#14130c,#ffe14d);--red:light-dark(#c9281c,#ff7566);--panel:light-dark(#f6f3e6,#211f16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.w{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h2{font-size:22px;line-height:1.2;margin:0 0 6px}p{margin:0 0 12px;max-width:65ch}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.b{border:2px solid var(--ink);background:none;border-radius:6px;padding:8px 16px;font-weight:600}.b.p{background:var(--ink);color:var(--bg)}.b:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1.5px solid currentColor;background:none;border-radius:22px;padding:6px 14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:var(--bandink);padding-top:24px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header .b{border-color:currentColor}
+nav{display:flex;gap:22px;margin-top:14px}nav a{color:inherit;text-decoration:none;font-weight:600;padding:10px 0;border-bottom:4px solid transparent}nav a[aria-current]{border-color:currentColor}
+#msg{background:var(--red);color:var(--bg);padding:8px 0}
+</style>
+<header><div class="w"><div class="top"><h1>Mein Bücherregal</h1><button class="b" id="add">Buch hinzufügen</button></div>
+<nav><a href="#regal">Regal</a><a href="#entdecken">Entdecken</a><a href="#geschmack">Geschmack</a></nav></div></header>
+<div id="msg" role="status" hidden><div class="w"></div></div>
+
+<style>
+#shelfband{background:var(--band);color:var(--bandink);padding-block:18px 26px}
+#shelf{display:flex;flex-wrap:wrap;gap:0 3px;padding-inline:8px;min-height:214px;background:repeating-linear-gradient(transparent 0 204px,var(--bandink) 204px 214px)}
+#shelf button{height:214px;padding:0 0 10px;border:0;background:none;display:flex;align-items:flex-end}
+#shelf span{writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:12px 0;line-height:1.1;font-size:14px;font-weight:600;border-radius:2px 2px 0 0;display:flex;align-items:center;transition:transform .15s}
+#shelf button:hover span{transform:translateY(-6px)}
+#shelf p{align-self:center;padding:0 8px 10px;font-size:18px;font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}.tools input{flex:1 1 200px}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--soft);border-radius:6px;padding:9px 12px;min-height:44px;width:100%}.tools select{width:auto}
+#list{list-style:none;margin:0 0 50px;padding:0}#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+#list .t{background:none;border:0;padding:0;text-align:start}#list b{display:block;font-size:18px;line-height:1.25}
+#list select{width:auto;font-size:16px}.stars{color:var(--red);letter-spacing:2px}
+@media(max-width:480px){#list li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section id="v-regal"><div id="shelfband"><div class="w"><div class="chips" id="filters" style="margin-bottom:18px"></div><div id="shelf"></div></div></div>
+<div class="w"><div class="tools"><input id="q" type="search" placeholder="Titel, Autor oder Notiz suchen" aria-label="Suchen"><select id="sort" aria-label="Sortieren"><option value="neu">Neueste zuerst</option><option value="titel">Nach Titel</option><option value="autor">Nach Autor</option><option value="stern">Nach Sternen</option></select><button class="b" id="bulk">Mehrere eintragen</button></div><ul id="list"></ul></div></section>
+
+<style>
+#v-entdecken{background:var(--band);color:var(--bandink);padding-block:18px 40px;min-height:75vh}
+#stack{position:relative;width:min(100%,370px);height:470px;margin:6px auto 18px}
+#stack>*{position:absolute;inset:0;border-radius:8px}
+#back{background:var(--ink);transform:rotate(2.5deg);opacity:.85}
+#card{display:flex;flex-direction:column;padding:24px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;box-shadow:0 0 0 1.5px #14130c}
+#card.fly{transition:transform .28s ease-in}#card.snap{transition:transform .2s}
+#card h2{font-size:34px;line-height:1.05;font-weight:800;margin:6px 0 14px;overflow-wrap:break-word;hyphens:auto}#card hr{width:100%;border:0;border-top:3px solid;margin:0 0 14px}
+#card .why{margin-top:auto;font-size:14px;font-weight:600}
+#stamp{position:absolute;top:18px;right:18px;background:#14130c;color:#fff;padding:6px 12px;border-radius:4px;font-weight:800;opacity:0}
+#empty{background:var(--bg);color:var(--ink);padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.acts .b{border-color:currentColor}.acts .p{background:var(--bandink);color:var(--band)}
+</style>
+<section id="v-entdecken" hidden><div class="w"><div id="stack"><div id="back"></div><div id="card"></div><div id="empty"><h2>Der Stapel ist leer</h2><p>Du hast alle Vorschläge durchgewischt. Unter „Geschmack“ kannst du abgelehnte Bücher zurückholen.</p></div></div>
+<div class="acts"><button class="b" id="no">Nein</button><button class="b" id="known">Kenne ich</button><button class="b p" id="yes">Will ich lesen</button><button class="b" id="undo" disabled>Zurück</button></div>
+</div></section>
+
+<style>
+#v-geschmack .w{padding-block:26px 50px}#v-geschmack section{margin-bottom:38px}
+#prefs [data-v="1"]{background:var(--ink);color:var(--bg)}#prefs [data-v="-1"]{text-decoration:line-through;color:var(--red)}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:6px 0}.bar i{display:block;height:20px;background:var(--band);border:1.5px solid var(--ink);border-radius:2px}.bar.neg i{background:var(--red)}
+#nos button{flex:none}#nos div{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+</style>
+<section id="v-geschmack" hidden><div class="w">
+<section><h2>Was magst du?</h2><p class="soft">Einmal tippen: mag ich. Zweimal: lieber nicht. Dreimal: egal.</p><div class="chips" id="prefs"></div></section>
+<section><h2>Was die App bisher gelernt hat</h2><p class="soft">Aus deinen Sternen, deiner Leseliste und deinen Wischern.</p><div id="bars"></div></section>
+<section><h2>Abgelehnt</h2><div id="nos"></div></section>
+<section><h2>Sicherung</h2><p class="soft">Deine Bücher liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung, damit nichts verloren geht, oder um sie auf ein anderes Gerät zu übertragen.</p><div class="chips"><button id="bk-save">Sicherung speichern</button><button id="bk-load">Sicherung einspielen</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div></section></div></section>
+</main>
+
+<style>
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:92vh;padding:22px;overflow:auto}dialog::backdrop{background:#000a}
+form label{display:block;font-weight:600;margin-top:12px}form .two{display:grid;grid-template-columns:2fr 1fr;gap:12px}form .ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;min-height:22px;height:22px;accent-color:var(--red)}
+#rate{display:flex}#rate button{border:0;background:none;font-size:30px;line-height:1;width:44px;padding:0;color:var(--red)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#f-tags button{font-size:14px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 8px 6px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}#toast button{background:none;border:0;font-weight:800;text-decoration:underline}
+</style>
+<dialog id="dlg" aria-labelledby="f-h"><form id="form"><h2 id="f-h">Buch hinzufügen</h2>
+<label for="f-title">Titel</label><input id="f-title" required maxlength="200" list="known-t" autocomplete="off"><datalist id="known-t"></datalist>
+<div class="two"><div><label for="f-author">Autor/in</label><input id="f-author" maxlength="120"></div><div><label for="f-year">Jahr</label><input id="f-year" inputmode="numeric" maxlength="5"></div></div>
+<label for="f-status">Status</label><select id="f-status"></select>
+<label class="ck"><input type="checkbox" id="f-own">Besitze ich</label>
+<label id="rl">Bewertung</label><div id="rate" role="group" aria-labelledby="rl"></div>
+<label id="tl">Themen</label><div class="chips" id="f-tags" role="group" aria-labelledby="tl"></div>
+<label for="f-note">Notiz</label><textarea id="f-note" rows="3" maxlength="4000" placeholder="Zitat, Gedanke, verliehen an …"></textarea>
+<div class="foot"><button class="b p">Speichern</button><button type="button" class="b" data-close>Abbrechen</button><button type="button" class="b" id="f-del" style="color:var(--red);border-color:currentColor;margin-left:auto">Löschen</button></div></form></dialog>
+<dialog id="bdlg" aria-labelledby="b-h"><form id="bform"><h2 id="b-h">Mehrere eintragen</h2><p class="soft">Ein Buch pro Zeile, zum Beispiel: Der Prozess – Franz Kafka</p>
+<label for="b-text">Bücher</label><textarea id="b-text" rows="8" required></textarea><label for="b-status">Status für alle</label><select id="b-status"></select><label class="ck"><input type="checkbox" id="b-own" checked>Besitze ich</label>
+<div class="foot"><button class="b p">Eintragen</button><button type="button" class="b" data-close>Abbrechen</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
+const keyOf=b=>(norm(b.title).replace(/[^a-z0-9-]/g,'').slice(0,60)||'buch')+'-'+hash(norm(b.title)+'|'+norm(b.author)).toString(36);
+const ST={lese:'Lese ich gerade',will:'Will ich lesen',gelesen:'Gelesen',abbruch:'Abgebrochen',offen:'Ohne Status'};
+const TAGS=['Klassiker','Gegenwart','Philosophie','Politik','Gesellschaft','Geschichte','Krieg','Arbeit','Journalismus','Sachbuch','Autofiktion','Familie','Liebe','Psychologie','Satire','Humor','Surreal','Düster','Dystopie','Science-Fiction','Fantasy','Krimi','Russland','Kurz'];
+const COL=[['#ffd60a','#14130c'],['#f08a24','#14130c'],['#1f5fae','#fff'],['#2f7a43','#fff'],['#c9281c','#fff'],['#f7f4ea','#14130c'],['#14130c','#ffd60a']];
+const col=b=>COL[hash(norm(b.title))%COL.length];
+const POOL=[
+['Hundeherz','Michail Bulgakow',1925,'Klassiker,Russland,Satire,Surreal,Kurz','Ein Moskauer Professor verpflanzt einem Straßenhund menschliche Organe. Der wird daraufhin zum unausstehlichen Genossen.'],
+['Die toten Seelen','Nikolai Gogol',1842,'Klassiker,Russland,Satire,Gesellschaft','Ein Hochstapler reist durch die Provinz und kauft Gutsbesitzern ihre verstorbenen Leibeigenen ab.'],
+['Schuld und Sühne','Fjodor Dostojewski',1866,'Klassiker,Russland,Psychologie,Philosophie,Düster','Ein verarmter Student hält sich für berechtigt zu töten und zerbricht an der Tat.'],
+['Wir','Jewgeni Samjatin',1924,'Klassiker,Russland,Dystopie,Science-Fiction,Politik','In einem Staat aus Glas haben Menschen nur Nummern. Dann verliebt sich ein Ingenieur.'],
+['Picknick am Wegesrand','Arkadi und Boris Strugatzki',1972,'Russland,Science-Fiction,Philosophie,Düster','Außerirdische waren kurz da und haben Müll hinterlassen. Schmuggler riskieren in der Zone ihr Leben dafür.'],
+['Der Prozess','Franz Kafka',1925,'Klassiker,Surreal,Düster,Philosophie','Josef K. wird eines Morgens verhaftet und erfährt nie, weshalb.'],
+['1984','George Orwell',1949,'Klassiker,Dystopie,Politik,Düster','Winston Smith fälscht im Ministerium für Wahrheit die Vergangenheit und beginnt, selbst zu denken.'],
+['Schöne neue Welt','Aldous Huxley',1932,'Klassiker,Dystopie,Science-Fiction,Gesellschaft','Alle sind glücklich, weil sie dafür gezüchtet und mit Soma versorgt werden.'],
+['Hundert Jahre Einsamkeit','Gabriel García Márquez',1967,'Klassiker,Surreal,Familie,Geschichte','Aufstieg und Verfall der Familie Buendía im Dorf Macondo, in dem Wunder zum Alltag gehören.'],
+['Das Geisterhaus','Isabel Allende',1982,'Surreal,Familie,Politik,Geschichte','Drei Frauengenerationen einer chilenischen Familie, Geister inklusive, bis zum Militärputsch.'],
+['Die Blechtrommel','Günter Grass',1959,'Klassiker,Surreal,Geschichte,Krieg,Satire','Oskar Matzerath beschließt mit drei Jahren, nicht mehr zu wachsen, und trommelt sich durch die Nazizeit.'],
+['Der Fremde','Albert Camus',1942,'Klassiker,Philosophie,Kurz','Meursault erschießt am Strand einen Mann. Vor Gericht zählt vor allem, dass er um seine Mutter nicht weinte.'],
+['Die Pest','Albert Camus',1947,'Klassiker,Philosophie,Gesellschaft,Düster','Eine Stadt wird abgeriegelt, und ein Arzt macht weiter, obwohl er nicht gewinnen kann.'],
+['Der Ekel','Jean-Paul Sartre',1938,'Klassiker,Philosophie,Psychologie','Ein Historiker spürt plötzlich, wie grundlos alles existiert, er selbst eingeschlossen.'],
+['Stiller','Max Frisch',1954,'Klassiker,Psychologie,Liebe','„Ich bin nicht Stiller“, sagt der Mann im Gefängnis. Alle anderen sind sich da sicher.'],
+['Die verlorene Ehre der Katharina Blum','Heinrich Böll',1974,'Klassiker,Journalismus,Politik,Gesellschaft,Kurz','Eine Boulevardzeitung zerstört das Leben einer Haushälterin, bis diese zurückschlägt.'],
+['Ganz unten','Günter Wallraff',1985,'Journalismus,Sachbuch,Arbeit,Politik,Gesellschaft','Wallraff arbeitet getarnt als türkischer Leiharbeiter Ali, unter anderem bei Thyssen in Duisburg.'],
+['Kaltblütig','Truman Capote',1966,'Journalismus,Sachbuch,Krimi,Psychologie,Düster','Der Mord an einer Farmerfamilie in Kansas, recherchiert wie eine Reportage und erzählt wie ein Roman.'],
+['Rückkehr nach Reims','Didier Eribon',2009,'Autofiktion,Sachbuch,Politik,Gesellschaft,Arbeit,Familie','Ein Soziologe kehrt in sein Arbeitermilieu zurück und fragt, warum dort nun rechts gewählt wird.'],
+['Die Jahre','Annie Ernaux',2008,'Autofiktion,Gegenwart,Gesellschaft,Geschichte','Ein Leben, erzählt als Erinnerung einer ganzen Generation.'],
+['Das Ende von Eddy','Édouard Louis',2014,'Autofiktion,Gegenwart,Gesellschaft,Arbeit,Familie,Kurz','Ein schwuler Junge wächst in einem armen Dorf in Nordfrankreich auf und muss dort weg.'],
+['Kapitalistischer Realismus ohne Alternative?','Mark Fisher',2009,'Sachbuch,Philosophie,Politik,Gesellschaft,Kurz','Warum fällt es leichter, sich das Ende der Welt vorzustellen als das des Kapitalismus?'],
+['Minima Moralia','Theodor W. Adorno',1951,'Klassiker,Sachbuch,Philosophie,Gesellschaft','Kurze Stücke aus dem Exil über das beschädigte Leben, vom Türenschließen bis zur Liebe.'],
+['Caliban und die Hexe','Silvia Federici',2004,'Sachbuch,Politik,Geschichte,Arbeit','Die Hexenverfolgung, gelesen als Teil der Entstehung des Kapitalismus.'],
+['Eine kurze Geschichte der Menschheit','Yuval Noah Harari',2011,'Sachbuch,Geschichte,Gesellschaft','Von den ersten Menschen bis heute, mit steilen und umstrittenen Thesen.'],
+['Kleiner Mann – was nun?','Hans Fallada',1932,'Klassiker,Arbeit,Liebe,Gesellschaft','Ein junges Paar versucht, in der Wirtschaftskrise anständig über die Runden zu kommen.'],
+['Das kunstseidene Mädchen','Irmgard Keun',1932,'Klassiker,Humor,Gesellschaft','Doris will im Berlin der frühen Dreißiger ein Glanz werden und führt darüber Buch.'],
+['Berlin Alexanderplatz','Alfred Döblin',1929,'Klassiker,Gesellschaft,Düster','Franz Biberkopf kommt aus dem Gefängnis und will anständig sein. Die Stadt lässt ihn nicht.'],
+['Im Westen nichts Neues','Erich Maria Remarque',1929,'Klassiker,Krieg,Geschichte,Düster','Paul Bäumer zieht mit seiner Schulklasse in den Ersten Weltkrieg.'],
+['Schlachthof 5','Kurt Vonnegut',1969,'Klassiker,Krieg,Satire,Science-Fiction,Humor,Kurz','Billy Pilgrim erlebt die Bombardierung Dresdens und fällt danach aus der Zeit.'],
+['Catch-22','Joseph Heller',1961,'Klassiker,Krieg,Satire,Humor','Wer aus dem Krieg wegen Wahnsinns entlassen werden will, beweist damit, dass er normal ist.'],
+['Per Anhalter durch die Galaxis','Douglas Adams',1979,'Science-Fiction,Humor,Satire,Kurz','Die Erde wird für eine Umgehungsstraße gesprengt. Arthur Dent hat immerhin ein Handtuch.'],
+['Freie Geister','Ursula K. Le Guin',1974,'Science-Fiction,Politik,Philosophie,Gesellschaft','Ein Physiker von einem anarchistischen Mond besucht den kapitalistischen Nachbarplaneten.'],
+['Solaris','Stanisław Lem',1961,'Science-Fiction,Philosophie,Psychologie,Liebe','Ein denkender Ozean schickt den Forschern Menschen aus ihrer Erinnerung.'],
+['Kindred – Verbunden','Octavia E. Butler',1979,'Science-Fiction,Geschichte,Düster,Familie','Eine schwarze Autorin wird 1976 immer wieder in die Zeit der Sklaverei zurückgerissen.'],
+['Der Name der Rose','Umberto Eco',1980,'Krimi,Geschichte,Philosophie','Mordserie im mittelalterlichen Kloster, und alles führt in die verbotene Bibliothek.'],
+['Der talentierte Mr. Ripley','Patricia Highsmith',1955,'Krimi,Psychologie,Düster','Tom Ripley mag das Leben seines reichen Freundes so sehr, dass er es übernimmt.'],
+['Die geheime Geschichte','Donna Tartt',1992,'Krimi,Psychologie,Philosophie,Düster','Eine elitäre Griechischklasse bringt einen der Ihren um. Offen ist nur, warum.'],
+['Tschick','Wolfgang Herrndorf',2010,'Gegenwart,Humor,Kurz','Zwei Vierzehnjährige fahren mit einem geklauten Lada durch Ostdeutschland.'],
+['Die Wand','Marlen Haushofer',1963,'Klassiker,Philosophie,Psychologie,Düster','Eine Frau ist in den Bergen plötzlich durch eine unsichtbare Wand vom Rest der Welt getrennt.'],
+['Kairos','Jenny Erpenbeck',2021,'Gegenwart,Liebe,Geschichte,Düster','Eine zerstörerische Liebe in Ostberlin, während die DDR zu Ende geht.'],
+['Herkunft','Saša Stanišić',2019,'Gegenwart,Autofiktion,Familie,Humor,Krieg','Flucht aus Višegrad, Jugend in Heidelberg und eine Großmutter, die ihre Erinnerungen verliert.'],
+['Tyll','Daniel Kehlmann',2017,'Gegenwart,Geschichte,Krieg,Humor','Till Eulenspiegel zieht als Gaukler durch den Dreißigjährigen Krieg.'],
+['Faserland','Christian Kracht',1995,'Gegenwart,Satire,Gesellschaft,Kurz','Ein reicher junger Mann reist betrunken von Sylt bis an den Zürichsee und fühlt wenig dabei.'],
+['Menschenkind','Toni Morrison',1987,'Klassiker,Geschichte,Familie,Surreal,Düster','Eine entflohene Sklavin wird vom Geist ihrer toten Tochter heimgesucht.'],
+['Die Vegetarierin','Han Kang',2007,'Gegenwart,Surreal,Düster,Familie,Kurz','Eine Frau hört auf, Fleisch zu essen, und ihre Familie kann das nicht ertragen.'],
+['Kafka am Strand','Haruki Murakami',2002,'Gegenwart,Surreal,Fantasy,Psychologie','Ein Ausreißer, ein alter Mann, der mit Katzen spricht, und Fische, die vom Himmel fallen.'],
+['Meine geniale Freundin','Elena Ferrante',2011,'Gegenwart,Familie,Gesellschaft,Geschichte','Zwei Mädchen im Neapel der Fünfziger, beste Freundinnen und Rivalinnen.'],
+['Stolz und Vorurteil','Jane Austen',1813,'Klassiker,Liebe,Humor,Gesellschaft','Elizabeth Bennet und Mr. Darcy halten nichts voneinander, zunächst.'],
+['Der Hobbit','J. R. R. Tolkien',1937,'Klassiker,Fantasy,Humor','Bilbo Beutlin will seine Ruhe und landet mit dreizehn Zwergen beim Drachen.'],
+['Oblomow','Iwan Gontscharow',1859,'Klassiker,Russland,Satire,Gesellschaft','Ein Gutsbesitzer kommt kaum vom Sofa hoch, auch nicht für die Liebe.'],
+['Anna Karenina','Lew Tolstoi',1877,'Klassiker,Russland,Liebe,Familie,Gesellschaft','Eine verheiratete Frau verliebt sich, und die Petersburger Gesellschaft verzeiht es ihr nicht.'],
+['Der Spieler','Fjodor Dostojewski',1866,'Klassiker,Russland,Psychologie,Kurz','In einem deutschen Kurort verfällt ein Hauslehrer dem Roulette.'],
+['Secondhand-Zeit','Swetlana Alexijewitsch',2013,'Russland,Journalismus,Sachbuch,Geschichte,Politik','Menschen erzählen, was das Ende der Sowjetunion mit ihrem Leben gemacht hat.'],
+['Die Verwandlung','Franz Kafka',1915,'Klassiker,Surreal,Familie,Kurz','Gregor Samsa wacht als Ungeziefer auf und sorgt sich zuerst um seinen Zug zur Arbeit.'],
+['Farm der Tiere','George Orwell',1945,'Klassiker,Satire,Politik,Kurz','Die Tiere vertreiben den Bauern. Dann übernehmen die Schweine.'],
+['Fahrenheit 451','Ray Bradbury',1953,'Klassiker,Dystopie,Science-Fiction','Die Feuerwehr verbrennt Bücher, bis ein Feuerwehrmann anfängt zu lesen.'],
+['Der Report der Magd','Margaret Atwood',1985,'Dystopie,Politik,Gesellschaft,Düster','In einem Gottesstaat werden fruchtbare Frauen als Gebärende gehalten.'],
+['Alles, was wir geben mussten','Kazuo Ishiguro',2005,'Dystopie,Science-Fiction,Liebe,Düster','Drei Internatsfreunde verstehen langsam, wofür sie aufgezogen wurden.'],
+['Der Wüstenplanet','Frank Herbert',1965,'Klassiker,Science-Fiction,Politik,Familie','Adelshäuser kämpfen um einen Planeten, auf dem die wichtigste Droge des Universums liegt.'],
+['Der Steppenwolf','Hermann Hesse',1927,'Klassiker,Psychologie,Philosophie,Surreal','Harry Haller verachtet das Bürgertum und hängt doch daran.'],
+['Der Zauberberg','Thomas Mann',1924,'Klassiker,Philosophie,Gesellschaft,Humor','Drei Wochen will Hans Castorp im Sanatorium bleiben. Es werden sieben Jahre.'],
+['Der Untertan','Heinrich Mann',1918,'Klassiker,Satire,Politik,Gesellschaft','Diederich Heßling kuscht nach oben, tritt nach unten und macht Karriere im Kaiserreich.'],
+['Die Verteidigung der Kindheit','Martin Walser',1991,'Gesellschaft,Familie,Geschichte','Ein Mann sammelt manisch die Reste seiner Dresdner Kindheit zusammen.'],
+['Malina','Ingeborg Bachmann',1971,'Klassiker,Psychologie,Liebe,Düster','Eine Schriftstellerin in Wien zwischen zwei Männern, während ihre eigene Stimme verschwindet.'],
+['Holzfällen','Thomas Bernhard',1984,'Klassiker,Satire,Humor,Gesellschaft','Ein Mann sitzt im Ohrensessel und beschimpft innerlich die Wiener Kunstszene.'],
+['Austerlitz','W. G. Sebald',2001,'Gegenwart,Geschichte,Düster','Ein Mann findet spät heraus, dass er als jüdisches Kind nach Wales geschickt wurde.'],
+['Irgendwo in diesem Dunkel','Natascha Wodin',2018,'Gegenwart,Autofiktion,Familie,Geschichte','Eine Tochter ehemaliger Zwangsarbeiter erzählt von ihrem Vater und dem Aufwachsen am Rand.'],
+['Streulicht','Deniz Ohde',2020,'Gegenwart,Autofiktion,Arbeit,Gesellschaft,Familie','Aufwachsen neben dem Industriepark, und die Schule sortiert früh aus.'],
+['Ein Mann seiner Klasse','Christian Baron',2020,'Gegenwart,Autofiktion,Arbeit,Gesellschaft,Familie','Der Autor erinnert sich an Kindheit in Armut und an einen Vater, der trinkt und schlägt.'],
+['Mythen des Alltags','Roland Barthes',1957,'Klassiker,Sachbuch,Philosophie,Gesellschaft,Journalismus','Kurze Essays über Catchen, Waschmittel und Beefsteak und die Ideologie dahinter.'],
+['Überwachen und Strafen','Michel Foucault',1975,'Klassiker,Sachbuch,Philosophie,Politik,Geschichte','Von der öffentlichen Marter zum Gefängnis: wie moderne Macht funktioniert.'],
+['Der Mythos des Sisyphos','Albert Camus',1942,'Klassiker,Sachbuch,Philosophie','Ein Essay darüber, wie man in einer Welt ohne Sinn weiterlebt.'],
+['Eichmann in Jerusalem','Hannah Arendt',1963,'Klassiker,Sachbuch,Journalismus,Geschichte,Politik,Philosophie','Arendts Prozessbericht über die Banalität des Bösen, bis heute umstritten.'],
+['Bullshit Jobs','David Graeber',2018,'Sachbuch,Arbeit,Politik,Gesellschaft,Humor','Warum so viele Menschen Arbeit machen, die sie selbst für überflüssig halten.'],
+['Angst und Schrecken in Las Vegas','Hunter S. Thompson',1971,'Journalismus,Humor,Satire,Autofiktion,Kurz','Ein Reporter soll über ein Motorradrennen schreiben und kommt vor lauter Drogen kaum dazu.'],
+['Mein Katalonien','George Orwell',1938,'Journalismus,Sachbuch,Krieg,Politik,Geschichte','Orwell kämpft im Spanischen Bürgerkrieg und erlebt, wie sich die Linke selbst zerlegt.'],
+['Der Fänger im Roggen','J. D. Salinger',1951,'Klassiker,Psychologie,Kurz','Holden Caulfield fliegt von der Schule und streift durch New York.'],
+['Früchte des Zorns','John Steinbeck',1939,'Klassiker,Arbeit,Politik,Familie,Gesellschaft','Eine Farmerfamilie verliert ihr Land und zieht nach Kalifornien, wo niemand auf sie wartet.'],
+['Der Dschungel','Upton Sinclair',1906,'Klassiker,Arbeit,Politik,Journalismus,Düster','Eine Einwandererfamilie geht in den Schlachthöfen Chicagos kaputt.'],
+['Die Glasglocke','Sylvia Plath',1963,'Klassiker,Psychologie,Autofiktion,Düster','Eine begabte Studentin verliert nach einem Sommer in New York den Halt.'],
+['Die Straße','Cormac McCarthy',2006,'Dystopie,Familie,Düster','Vater und Sohn ziehen durch eine verbrannte Welt nach Süden.'],
+['Die Stadt der Blinden','José Saramago',1995,'Dystopie,Surreal,Gesellschaft,Düster','Eine ganze Stadt erblindet, und die Ordnung bricht in Tagen zusammen.'],
+['Wenn ein Reisender in einer Winternacht','Italo Calvino',1979,'Klassiker,Surreal,Humor','Du willst einen Roman lesen, aber jedes Mal bricht er nach dem ersten Kapitel ab.'],
+['Die unendliche Geschichte','Michael Ende',1979,'Klassiker,Fantasy','Bastian liest auf dem Dachboden ein Buch und gerät selbst hinein.'],
+['Die Farben der Magie','Terry Pratchett',1983,'Fantasy,Humor,Satire','Ein unfähiger Zauberer führt den ersten Touristen der Scheibenwelt herum.'],
+['Der große Gatsby','F. Scott Fitzgerald',1925,'Klassiker,Liebe,Gesellschaft,Kurz','Ein geheimnisvoller Millionär gibt Partys für eine Frau, die auf der anderen Seite der Bucht lebt.']
+].map(([title,author,year,t,text])=>({title,author,year,tags:t.split(','),text}));
+
+let books={},swipes={},prefs={},loaded=false,view='regal',filter='alle',cur=null,hist=[],edit=null,rating=0,ftags=new Set(),busy=false,undoFn=null,tt;
+const seed=Date.now()%9973;
+const say=t=>{$('msg').hidden=!t;$('msg').firstElementChild.textContent=t||''};
+const toast=(t,fn)=>{const e=$('toast');e.hidden=false;e.firstElementChild.textContent=t;e.lastElementChild.hidden=!fn;undoFn=fn;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,6000)};
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undoFn?.()};
+const KEY='buecherregal-v1';
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({books,swipes,prefs}))}catch{say('Das Speichern hat nicht geklappt. Vielleicht ist der private Modus an oder der Speicher voll.')}};
+const ready=()=>{if(loaded)return true;toast('Dein Regal lädt noch, gleich noch einmal versuchen.');return false};
+const putBook=(id,b)=>{if(b)books[id]=b;else delete books[id];store('books/'+id,b)};
+const putSwipe=(id,s)=>{if(s)swipes[id]=s;else delete swipes[id];store('swipes/'+id,s)};
+
+const weights=()=>{const w={};const plus=(ts,n)=>(ts||[]).forEach(t=>w[t]=(w[t]||0)+n);
+ for(const b of Object.values(books))plus(b.tags,b.rating?(b.rating-3)*.9+(b.rating===3?.1:0):b.status==='abbruch'?-.8:b.status==='offen'?.2:.6);
+ for(const s of Object.values(swipes))if(s.v==='no')plus(s.tags,-.35);
+ for(const t in prefs)w[t]=(w[t]||0)+prefs[t]*2.5;return w};
+const pick=()=>{const w=weights(),seen=new Set(Object.values(books).map(b=>norm(b.title)));const done=b=>seen.has(norm(b.title))||swipes[keyOf(b)];
+ if(cur&&!done(cur))return cur;
+ const all=POOL.filter(b=>!done(b));
+ cur=all.map(b=>[b,b.tags.reduce((a,t)=>a+(w[t]||0),0)/Math.sqrt(b.tags.length||1)+hash(b.title+seed)%100/60]).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;return cur};
+
+const fillStatus=e=>e.innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+fillStatus($('f-status'));fillStatus($('b-status'));
+$('known-t').innerHTML=POOL.map(b=>`<option value="${esc(b.title)}">${esc(b.author)}</option>`).join('');
+
+const FL=[['alle','Alle',()=>1],['own','Besitze ich',b=>b.own],['lese','Lese ich',b=>b.status==='lese'],['will','Will ich lesen',b=>b.status==='will'],['gelesen','Gelesen',b=>b.status==='gelesen'],['abbruch','Abgebrochen',b=>b.status==='abbruch']];
+function regal(){
+ const all=Object.entries(books);
+ $('filters').innerHTML=FL.map(([k,l,f])=>`<button data-f="${k}" aria-pressed="${k===filter}">${l} ${all.filter(x=>f(x[1])).length}</button>`).join('');
+ const s=$('q').value.trim().toLowerCase(),o=$('sort').value,f=FL.find(x=>x[0]===filter)[2],c=(a,b)=>String(a||'').localeCompare(String(b||''),'de'),last=a=>String(a||'').trim().split(' ').pop();
+ const r=all.filter(([,b])=>f(b)&&(!s||[b.title,b.author,b.note,...(b.tags||[])].join(' ').toLowerCase().includes(s))).sort(([,a],[,b])=>o==='titel'?c(a.title,b.title):o==='autor'?c(last(a.author),last(b.author)):o==='stern'?(b.rating||0)-(a.rating||0):(b.added||0)-(a.added||0));
+ $('shelf').innerHTML=r.slice(0,80).map(([id,b])=>{const h=hash(b.title),[g,i]=col(b);return`<button data-id="${esc(id)}" aria-label="${esc(b.title)} bearbeiten"><span style="background:${g};color:${i};height:${152+h%46}px;width:${34+h%5*5}px;box-shadow:inset 0 0 0 1px #14130c55">${esc(b.title.length>24?b.title.slice(0,22)+'…':b.title)}</span></button>`}).join('')||`<p>${!loaded?'Dein Regal lädt …':all.length?'Hier steht noch nichts.':'Noch leer. Trag dein erstes Buch ein oder wisch dich durch die Vorschläge.'}</p>`;
+ $('list').innerHTML=r.map(([id,b])=>`<li><button class="t" data-id="${esc(id)}"><b>${esc(b.title)}</b><span class="soft">${esc([b.author,b.year].filter(Boolean).join(', '))}${b.own?' · im Besitz':''}</span>${b.rating?` <span class="stars" aria-label="${+b.rating} von 5 Sternen">${'★'.repeat(+b.rating)}</span>`:''}</button><select data-s="${esc(id)}" aria-label="Status von ${esc(b.title)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===b.status?' selected':''}>${v}</option>`).join('')}</select></li>`).join('');
+}
+function deck(){
+ const b=pick(),c=$('card');$('empty').hidden=!!b;c.hidden=$('back').hidden=!b;for(const i of['no','known','yes'])$(i).disabled=!b;$('undo').disabled=!hist.length;
+ if(!b)return;const w=weights(),m=b.tags.filter(t=>w[t]>.3).sort((a,z)=>w[z]-w[a]).slice(0,3),[g,i]=col(b);
+ c.className='';c.style.cssText=`background:${g};color:${i}`;
+ c.innerHTML=`<div>${esc(b.author)}</div><h2 lang="de">${esc(b.title)}</h2><hr><p>${esc(b.text)}</p><div class="why">${m.length?'Passt zu dir: '+esc(m.join(', ')):esc(b.tags.slice(0,4).join(', '))}<br>${esc(b.year)}</div><div id="stamp"></div>`;
+}
+function taste(){
+ $('prefs').innerHTML=TAGS.map(t=>`<button data-t="${t}" data-v="${prefs[t]||0}" aria-label="${t}: ${prefs[t]>0?'mag ich':prefs[t]<0?'lieber nicht':'egal'}">${t}</button>`).join('');
+ const w=Object.entries(weights()).filter(x=>Math.abs(x[1])>.2).sort((a,b)=>b[1]-a[1]),l=w.length>12?[...w.slice(0,8),...w.slice(-4)]:w,mx=Math.max(1,...l.map(x=>Math.abs(x[1])));
+ $('bars').innerHTML=l.map(([t,n])=>`<div class="bar${n<0?' neg':''}"><span>${esc(t)}${n<0?' (eher nicht)':''}</span><i style="width:${Math.max(3,Math.abs(n)/mx*100)}%"></i></div>`).join('')||'<p>Noch nichts. Vergib Sterne oder wisch ein paar Bücher.</p>';
+ const n=Object.entries(swipes).filter(x=>x[1].v==='no');
+ $('nos').innerHTML=n.map(([id,s])=>`<div><span>${esc(s.title)}, ${esc(s.author)}</span><button class="b" data-back="${esc(id)}">Zurückholen</button></div>`).join('')||'<p class="soft">Keine abgelehnten Bücher.</p>';
+}
+function render(){document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));for(const v of['regal','entdecken','geschmack'])$('v-'+v).hidden=v!==view;({regal,entdecken:deck,geschmack:taste})[view]()}
+const route=()=>{const h=location.hash.slice(1);view=['regal','entdecken','geschmack'].includes(h)?h:'regal';render()};
+addEventListener('hashchange',route);
+
+function swipe(v){const b=cur;if(!b||busy||!ready())return;const c=$('card');busy=true;c.className='fly';c.style.transform=`translateX(${v==='yes'?130:-130}vw) rotate(${v==='yes'?20:-20}deg)`;
+ setTimeout(()=>{const id=keyOf(b);putSwipe(id,{v,title:b.title,author:b.author,tags:b.tags,at:Date.now()});
+  if(v==='yes')putBook(id,{title:b.title,author:b.author,year:b.year,tags:b.tags,status:'will',own:false,rating:0,note:'',added:Date.now()});
+  hist.push({b,id,v});cur=null;busy=false;deck()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:260)}
+$('yes').onclick=()=>swipe('yes');$('no').onclick=()=>swipe('no');
+$('known').onclick=()=>cur&&ready()&&openForm(null,{...cur,status:'gelesen'});
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;putSwipe(h.id,null);if(h.v==='yes')putBook(h.id,null);cur=h.b;deck()};
+{const c=$('card');let x0=null,dx=0;
+ c.onpointerdown=e=>{if(busy)return;x0=e.clientX;dx=0;c.className='';c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;const s=$('stamp');s.textContent=dx>0?'Will ich lesen':'Nein';s.style.opacity=Math.min(1,Math.abs(dx)/90)};
+ const end=ok=>{if(x0===null)return;x0=null;if(ok&&loaded&&Math.abs(dx)>90)swipe(dx>0?'yes':'no');else{c.className='snap';c.style.transform='';$('stamp').style.opacity=0}};
+ c.onpointerup=()=>end(true);c.onpointercancel=()=>end(false)}
+addEventListener('keydown',e=>{if(view!=='entdecken'||document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')swipe('yes');if(e.key==='ArrowLeft')swipe('no')});
+
+const stars=()=>$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-label="${n} von 5 Sternen" aria-pressed="${n===rating}">${n<=rating?'★':'☆'}</button>`).join('');
+const ftag=()=>$('f-tags').innerHTML=[...new Set([...TAGS,...ftags])].map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${ftags.has(t)}">${esc(t)}</button>`).join('');
+function openForm(id,b={}){edit=id;$('f-h').textContent=id?'Buch bearbeiten':'Buch hinzufügen';for(const k of['title','author','year','note'])$('f-'+k).value=b[k]??'';$('f-status').value=b.status||'will';$('f-own').checked=!!b.own;rating=+b.rating||0;ftags=new Set(b.tags||[]);$('f-del').hidden=!id;stars();ftag();if(!$('dlg').open)$('dlg').showModal()}
+$('rate').onclick=e=>{const n=+e.target.closest('button')?.dataset.n;if(n){rating=n===rating?0:n;stars();$('rate').children[n-1].focus()}};
+$('f-tags').onclick=e=>{const t=e.target.closest('button');if(t){const on=!ftags.has(t.dataset.t);on?ftags.add(t.dataset.t):ftags.delete(t.dataset.t);t.setAttribute('aria-pressed',on)}};
+$('f-title').onchange=e=>{const b=POOL.find(p=>norm(p.title)===norm(e.target.value));if(b&&!$('f-author').value){$('f-author').value=b.author;$('f-year').value=b.year;if(!ftags.size){ftags=new Set(b.tags);ftag()}}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const dup=(b,not)=>Object.entries(books).find(([id,x])=>id!==not&&norm(x.title)===norm(b.title)&&(!b.author||!x.author||norm(x.author)===norm(b.author)));
+$('form').onsubmit=e=>{e.preventDefault();if(!ready())return;const old=books[edit]||{},b={title:$('f-title').value.trim(),author:$('f-author').value.trim(),year:$('f-year').value.trim(),status:$('f-status').value,own:$('f-own').checked,rating,tags:[...ftags],note:$('f-note').value.trim(),added:old.added||Date.now()};if(!b.title)return;
+ const d=!edit&&dup(b);if(d){openForm(d[0],{...d[1]});toast('Das Buch steht schon im Regal, hier ist der Eintrag.');return}
+ putBook(edit||keyOf(b),b);$('dlg').close();render();toast('Gespeichert')};
+$('f-del').onclick=()=>{const id=edit,b=books[id];if(!b||!ready())return;putBook(id,null);$('dlg').close();render();toast('„'+b.title+'“ gelöscht',()=>{putBook(id,b);render()})};
+$('add').onclick=()=>openForm(null);$('bulk').onclick=()=>$('bdlg').showModal();
+$('bform').onsubmit=e=>{e.preventDefault();if(!ready())return;let n=0,skip=0,t=Date.now();for(const l of $('b-text').value.split('\n')){const s=l.trim();if(!s)continue;const m=s.match(/^(.+)\s[–—-]\s(.+)$/),p=POOL.find(p=>norm(p.title)===norm(s)||(m&&norm(p.title)===norm(m[1])));const b={title:p?p.title:m?m[1].trim():s,author:p?p.author:m?m[2].trim():'',year:p?p.year:'',tags:p?p.tags:[],status:$('b-status').value,own:$('b-own').checked,rating:0,note:'',added:t++};if(dup(b)){skip++;continue}putBook(keyOf(b),b);n++}
+ $('b-text').value='';$('bdlg').close();render();toast(`${n} eingetragen${skip?`, ${skip} schon vorhanden`:''}`)};
+$('filters').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f){filter=f;regal()}};
+$('q').oninput=$('sort').onchange=regal;
+for(const i of['shelf','list'])$(i).addEventListener('click',e=>{const id=e.target.closest('[data-id]')?.dataset.id;if(id&&books[id])openForm(id,books[id])});
+$('list').addEventListener('change',e=>{const id=e.target.dataset.s;if(id&&books[id]){putBook(id,{...books[id],status:e.target.value});regal()}});
+$('prefs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t||!ready())return;const v=prefs[t]||0;prefs={...prefs,[t]:v===0?1:v===1?-1:0};store('meta/prefs',{tags:prefs});cur=null;taste();$('prefs').querySelector(`[data-t="${t}"]`).focus()};
+$('nos').onclick=e=>{const id=e.target.closest('button')?.dataset.back;if(id){putSwipe(id,null);taste()}};
+
+const start=()=>route();
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const okBooks=o=>Object.fromEntries(Object.entries(obj(o)).filter(([,b])=>b&&typeof b.title==='string'&&b.title).map(([k,b])=>[k,{...b,status:ST[b.status]?b.status:'offen',rating:Math.min(5,Math.max(0,Math.round(+b.rating)||0)),tags:Array.isArray(b.tags)?b.tags.map(String):[]}]));
+const okSw=o=>Object.fromEntries(Object.entries(obj(o)).filter(([,s])=>s&&typeof s.title==='string').map(([k,s])=>[k,{...s,tags:Array.isArray(s.tags)?s.tags.map(String):[]}]));
+const okPrefs=o=>Object.fromEntries(Object.entries(obj(o)).filter(([t,v])=>TAGS.includes(t)&&[-1,0,1].includes(v)));
+const read=()=>{const d=JSON.parse(localStorage.getItem(KEY)||'{}');books=okBooks(d.books);swipes=okSw(d.swipes);prefs=okPrefs(d.prefs)};
+$('bk-save').onclick=async()=>{const d=new Date(),name=`buecherregal-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({books,swipes,prefs})],name,{type:'application/json'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+$('bk-load').onclick=()=>$('bk-file').click();
+$('bk-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!d.books)throw 0;const n=okBooks(d.books),old=[books,swipes,prefs];
+ books={...books,...n};swipes={...swipes,...okSw(d.swipes)};prefs={...prefs,...okPrefs(d.prefs)};store();cur=null;render();toast(`${Object.keys(n).length} Bücher eingespielt`,()=>{[books,swipes,prefs]=old;store();cur=null;render()})}catch{toast('Das ist keine Sicherung aus dieser App.')}};
+try{read();loaded=true}catch{say('Der Speicher dieses Browsers ist nicht lesbar. Änderungen gehen beim Schließen verloren.');loaded=true}
+addEventListener('storage',e=>{if(e.key===KEY){try{read()}catch{}if(!document.querySelector('dialog[open]'))render()}});
+start();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
